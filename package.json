@@ -1,0 +1,1 @@
+{"name":"saint-doom","private":true,"type":"module","scripts":{"test":"node test/levels.mjs","start":"python3 -m http.server 8080"}}

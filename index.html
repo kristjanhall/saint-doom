@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saint-Doom</title>
+<meta name="claude:search" content="A dark-humor Christmas first-person shooter for adults, in the style of early-90s Doom. You play a drunk, armed Santa facing a unionised elf uprising and rabid reindeer across four levels with two bosses, six weapons, gingerbread keycards and secret stashes. Chunky pixel graphics, heavy metal carols, cartoon gore. Two-thumb touch controls in portrait or landscape, or keyboard and mouse. Retro FPS, boomer shooter.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="He sees you when you're striking. A dark-humor Christmas shooter for adults.">
+<meta name="theme-color" content="#12070c">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="view">
+    <canvas id="c"></canvas>
+    <div id="vig"></div><div id="hit"></div><i id="cross"></i>
+    <div id="barks"></div><div id="msgs" aria-live="polite"></div>
+    <div id="boss" hidden><span></span><b><i></i></b></div>
+    <button id="pause" aria-label="Pause"><i></i><i></i></button>
+  </div>
+  <div id="hud">
+    <button id="hAmmo" aria-label="Next weapon"><b>50</b><span>Jingle bells</span></button>
+    <div id="hHp"><b>100%</b><span>Jolly</span></div>
+    <canvas id="face" width="60" height="58"></canvas>
+    <div id="hCoat"><b>0%</b><span>Coat</span></div>
+    <div id="hMisc"><div id="keys"><i></i><i></i><i></i></div><div id="bac"><i></i></div><span>Booze</span></div>
+  </div>
+  <div id="deck">
+    <div id="stick"><i></i></div>
+    <button id="bSwap">Swap</button><button id="bRage"><span>Rage</span></button><button id="bFire">Fire</button>
+  </div>
+</div>
+<div id="screen"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
