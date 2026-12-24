@@ -27,16 +27,17 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #bac{width:74%;height:9px;background:#2d2631;margin-bottom:3px}#bac i{display:block;height:100%;width:0;background:#e09a2a}
 #deck{display:none;position:relative;z-index:3}
 .touch #deck{display:block;grid-row:1;grid-column:1;pointer-events:none}.touch #deck button{pointer-events:auto}
-#stick{position:absolute;left:34px;bottom:26px;width:124px;height:124px;border-radius:50%;border:3px solid #f6ead255;background:#0003;pointer-events:none}#stick i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#f6ead2aa;box-shadow:inset 0 -6px 0 #0004}
+.stick{position:absolute;left:34px;bottom:24px;width:128px;height:128px;border-radius:50%;border:3px solid #f6ead266;background:#0003;pointer-events:none}#stickR{left:auto;right:34px}
+.stick i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;background:#f6ead2bb;box-shadow:inset 0 -6px 0 #0004;color:#3a0d16;font-style:normal;font-size:19px;display:grid;place-items:center}
+.stick.on{border-color:#ff6a5a;background:#c8202a66}.stick.on i{background:#ff6a5a}
 #deck button{position:absolute;border-radius:50%;font-size:21px;text-shadow:0 2px 0 #0008}
-#bFire{right:30px;bottom:26px;width:104px;height:104px;background:#c8202acc;border:4px solid #ffb0a0;font-size:32px!important;box-shadow:inset 0 -8px 0 #0004}#bFire.on{background:#ff4a3a}
-#bSwap{right:146px;bottom:22px;width:62px;height:62px;background:#2a5a8acc;border:3px solid #a8d0f0}
-#bRage{right:112px;bottom:122px;width:66px;height:66px;background:conic-gradient(var(--gold) var(--p,0%),#2d2631cc 0)}#bRage span{position:absolute;inset:5px;border-radius:50%;background:#4a2a10;display:grid;place-items:center;color:#bba}#bRage.ready span{background:#e8a010;color:#fff;animation:pul .5s infinite alternate}@keyframes pul{to{background:#ff3a1a}}
+#bSwap{right:28px;bottom:168px;width:62px;height:62px;background:#2a5a8acc;border:3px solid #a8d0f0}
+#bRage{right:104px;bottom:166px;width:66px;height:66px;background:conic-gradient(var(--gold) var(--p,0%),#2d2631cc 0)}#bRage span{position:absolute;inset:5px;border-radius:50%;background:#4a2a10;display:grid;place-items:center;color:#bba}#bRage.ready span{background:#e8a010;color:#fff;animation:pul .5s infinite alternate}@keyframes pul{to{background:#ff3a1a}}
 @media (orientation:portrait){
  .touch #app{grid-template-rows:minmax(0,1fr) auto clamp(210px,33vh,300px)}
  .touch #deck{grid-row:3;background:repeating-linear-gradient(115deg,#4a101a 0 26px,#3a0d16 26px 52px);overflow:hidden}
- #stick{left:7%;bottom:50%;margin-bottom:-70px;width:140px;height:140px}
- #bFire{right:6%;bottom:26px;width:112px;height:112px}#bSwap{right:calc(6% + 122px);bottom:20px}#bRage{right:calc(6% + 84px);bottom:134px}
+ .stick{left:5%;bottom:50%;margin-bottom:-64px}#stickR{left:auto;right:5%}
+ #bRage{right:auto;left:50%;margin-left:-33px;bottom:calc(50% + 14px)}#bSwap{right:auto;left:50%;margin-left:-31px;bottom:calc(50% - 76px)}
  #msgs{font-size:19px}}
 @media (orientation:landscape) and (max-height:480px){#hud{height:56px}#hud b{font-size:31px}#face{width:50px;height:50px}#hud{grid-template-columns:1.25fr 1fr 54px 1fr 1.05fr}}
 body:not(.playing) #hud,body:not(.playing) #deck,body:not(.playing) #pause,body:not(.playing) #cross{display:none!important}

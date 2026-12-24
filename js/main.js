@@ -15,7 +15,7 @@ const pick = a => a[Math.random() * a.length | 0];
 // ---- HUD ----
 const barks = [], AMMO = { bells: 'Jingle bells', coal: 'Coal', gifts: 'Gifts', stars: 'Stars' };
 const ui = {
-  msg(t, c = '') { const p = document.createElement('p'); p.textContent = t; p.className = c; if (c === 'santa' || c === 'big') $('msgs').querySelector('.' + c)?.remove(); $('msgs').append(p); while ($('msgs').children.length > 4) $('msgs').firstChild.remove(); setTimeout(() => p.remove(), c ? 3600 : 2300); },
+  msg(t, c = '') { const p = document.createElement('p'); p.textContent = t; p.className = c; if (c === 'santa' || c === 'big') $('msgs').querySelector('.' + c)?.remove(); $('msgs').append(p); while ($('msgs').children.length > 4) $('msgs').firstChild.remove(); setTimeout(() => p.remove(), c === 'warn' ? 5000 : c ? 3600 : 2300); },
   bark(m, t) { if (barks.length > 1) barks.shift().el.remove(); const el = document.createElement('p'); el.textContent = t; $('barks').append(el); barks.push({ m, el, until: game.time + 2.1 }); },
   hurt(r, k) { $('hit').style.setProperty('--hx', r > 0.3 ? '100%' : r < -0.3 ? '0%' : '50%'); hit = Math.max(hit, 0.35 + k * 0.55); try { navigator.vibrate?.(25); } catch {} },
   gun(g) { ui.msg(g.name); }, boss(n) { $('boss').hidden = !n; if (n) $('boss').firstElementChild.textContent = n; },
@@ -52,7 +52,7 @@ function screen(name, data) {
   } else if (name === 'skill') h = `<div class="card"><h2>How were the elves this year?</h2>${SKILLS.map((s, i) => `${B('sk' + i, s[0], i === 1 ? '' : i ? 'low' : 'alt')}<p>${s[1]}</p>`).join('')}${B('title', 'Back', 'low')}</div>`;
   else if (name === 'memo') { const L = LEVELS[data], m = L.memo; h = `<div class="card memo"><h2>${data + 1}. ${L.name}</h2><div class="paper"><small>From: ${esc(m.from)}<br>To: S. Claus<br>Re: ${esc(m.re)}</small>${m.body.map(p => `<p>${esc(p)}</p>`).join('')}<em>${esc(m.sign)}</em></div>${B('go', 'Lock and coal')}</div>`; }
   else if (name === 'pause') h = `<div class="card"><h2>Smoke break</h2><p>${LEVELS[game.n].name}. ${game.kills} of ${game.total} staff let go. ${game.secrets} of ${game.W.secrets} secret stashes found.</p>${B('resume', 'Back to work')}${B('set', 'Settings', 'alt')}${B('retry', 'Restart level', 'low')}${B('title', 'Quit to title', 'low')}</div>`;
-  else if (name === 'set') { const r = (k, t, a, b, s) => `<label>${t}<input type="range" id="o-${k}" min="${a}" max="${b}" step="${s}" value="${opt[k]}"></label>`, c = (k, t) => `<label>${t}<input type="checkbox" id="o-${k}" ${opt[k] ? 'checked' : ''}></label>`; h = `<div class="card settings"><h2>Settings</h2>${r('sens', 'Look speed', 0.3, 2.5, 0.05)}${r('sfx', 'Sound', 0, 1, 0.05)}${r('music', 'Metal carols', 0, 1, 0.05)}${c('assist', 'Aim assist')}${c('auto', 'Auto-fire')}${c('gore', 'Blood (off: confetti)')}${B('setok', 'Done')}</div>`; }
+  else if (name === 'set') { const r = (k, t, a, b, s) => `<label>${t}<input type="range" id="o-${k}" min="${a}" max="${b}" step="${s}" value="${opt[k]}"></label>`, c = (k, t) => `<label>${t}<input type="checkbox" id="o-${k}" ${opt[k] ? 'checked' : ''}></label>`; h = `<div class="card settings"><h2>Settings</h2>${r('sens', 'Turn speed', 0.3, 2.5, 0.05)}${r('sfx', 'Sound', 0, 1, 0.05)}${r('music', 'Metal carols', 0, 1, 0.05)}${c('assist', 'Aim assist')}${c('auto', 'Auto-fire')}${c('gore', 'Blood (off: confetti)')}${B('setok', 'Done')}</div>`; }
   else if (name === 'dead') { state = 'dead'; input.on(false); h = `<div class="card"><h2>Santa is dead</h2><p>${pick(DEATH)}</p>${B('retry', 'Get back up')}${B('title', 'Quit to title', 'low')}</div>`; }
   else if (name === 'review') { const s = data, k = s.kills / Math.max(1, s.total), g = GRADES.find(q => k >= q[0]), tm = x => `${x / 60 | 0}:${String(x % 60 | 0).padStart(2, '0')}`; h = `<div class="card"><h2>Performance review</h2><div class="grade">${g[1]}</div><p style="text-align:center">${g[2]}</p><div class="stats"><div>Staff let go<b>${s.kills} of ${s.total}</b></div><div>Secret stashes<b>${s.secrets} of ${s.all}</b></div><div>Time (target ${tm(s.par)})<b>${tm(s.time)}</b></div><div>Blood alcohol<b>${s.bac > 0.6 ? 'Flammable' : s.bac > 0.25 ? 'Festive' : 'Suspiciously low'}</b></div></div>${B('next', game.n === LEVELS.length - 1 ? 'Sign the contract' : 'Next department')}</div>`; }
   else if (name === 'end') h = `<div class="card"><h2>Silent night</h2><div class="paper">${ENDING.map(p => `<p>${p}</p>`).join('')}</div>${B('title', 'Pour another one')}</div>`;
@@ -62,7 +62,7 @@ let pending = 0, skill = save ? save.skill : 1;
 function begin(n) { pending = n; start = (save && save.kits[n]) || freshKit(); state = 'memo'; screen('memo', n); audio.music(LEVELS[n].song); }
 function play() { screen(null); clean(); state = 'play'; last = 0; input.on(true); }
 function clean() { $('msgs').innerHTML = ''; barks.splice(0).forEach(b => b.el.remove()); hit = 0; if (!game.boss) $('boss').hidden = true; for (const k in shown) delete shown[k]; }
-function launch(n) { game.boss = null; $('boss').hidden = true; game.queue = null; game.load(n, start, skill); play(); audio.music(LEVELS[n].song); }
+function launch(n) { game.boss = null; $('boss').hidden = true; game.queue = null; game.load(n, start, skill); play(); if ((n === 0 || !store.get('tip', 0)) && document.body.classList.contains('touch')) store.set('tip', 1), ui.msg('Tap a circle to shoot. Tap, then hold, to keep shooting.', 'warn'); audio.music(LEVELS[n].song); }
 function full() { if (!document.body.classList.contains('touch')) return; try { const r = document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); r?.catch?.(() => {}); } catch {} try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {} }
 const actions = {
   new() { screen('skill'); }, cont() { skill = save.skill; begin(save.n); }, title() { backdrop(); screen('title'); audio.music('title'); }, go() { full(); audio.sfx('hoho'); launch(pending); }, resume() { play(); }, retry() { launch(game.n); }, set() { back = state; screen('set'); }, setok() { store.set('opt', opt); if (back === 'title') screen('title'); else screen('pause'); },
@@ -86,7 +86,7 @@ function frame(now) {
   const V = $('view'); rd.resize(V.clientWidth, V.clientHeight, res);
   if (state === 'play') { // drop resolution on slow phones
     slowT = slowT * 0.97 + raw * 0.03; if (slowT > 0.029 && res > 150) { res -= 25; slowT = 0.016; }
-    const inp = input.read(dt), n = dt > 0.026 ? 2 : 1; for (let i = 0; i < n && state === 'play'; i++) game.update(dt / n, i ? { ...inp, turn: 0 } : inp);
+    const aim = opt.assist && game.target(0.05), inp = input.read(dt, aim && aim.F), n = dt > 0.026 ? 2 : 1; for (let i = 0; i < n && state === 'play'; i++) game.update(dt / n, i ? { ...inp, turn: 0 } : inp);
   }
   if (state === 'title' || (state !== 'play' && scr.classList.contains('title'))) { still.yaw = 0.6 + Math.sin(t * 0.09) * 0.7; game.draw(t, still); } else if (state === 'play' || state === 'dead') { game.draw(t); hud(dt, t); }
 }
