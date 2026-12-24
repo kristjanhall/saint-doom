@@ -1,4 +1,4 @@
-// Two thumb circles: left moves, right turns. A quick tap on either one shoots,
+// Two thumb circles: left turns, right moves (opt.moveLeft flips them). A quick tap on either one shoots,
 // and tap-then-hold keeps shooting while that thumb steers. Also keyboard and mouse.
 const TAP = 210, AGAIN = 320, REACH = 50, BURST = 230;
 
@@ -26,7 +26,7 @@ export function makeInput(opt, act) {
     s.up = cancelled => { const n = performance.now(); if (!cancelled && !moved && n - t0 < TAP) { lastTap = n; shootUntil = n + BURST; } s.reset(); };
     return s;
   };
-  const left = makeStick($('stick'), 0.16), right = makeStick($('stickR'), 0.1);
+  const left = makeStick($('stick'), 0.13), right = makeStick($('stickR'), 0.13);
 
   app.addEventListener('pointerdown', e => {
     if (!live || e.target.closest('#pause,#hAmmo')) return;
@@ -52,11 +52,11 @@ export function makeInput(opt, act) {
   addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); mouseFire = false; });
   addEventListener('wheel', e => { if (!live) return; const n = performance.now(); if (n - wheel > 140) { wheel = n; act.swap(e.deltaY > 0 ? 1 : -1); } }, { passive: true });
   return {
-    on(v) { live = v; if (!v) { keys.clear(); looks.clear(); mouseFire = false; shootUntil = 0; turn = 0; left.reset(); right.reset(); if (document.pointerLockElement) document.exitPointerLock(); } },
+    on(v) { live = v; $('stick').firstElementChild.textContent = opt.moveLeft ? 'Move' : 'Turn'; $('stickR').firstElementChild.textContent = opt.moveLeft ? 'Turn' : 'Move'; if (!v) { keys.clear(); looks.clear(); mouseFire = false; shootUntil = 0; turn = 0; left.reset(); right.reset(); if (document.pointerLockElement) document.exitPointerLock(); } },
     // onTarget: an enemy is in the sights, so the circle turns slower for finer aim.
     read(dt, onTarget) {
-      const k = (...a) => a.some(c => keys.has(c)) ? 1 : 0, r = Math.sign(right.x) * Math.abs(right.x) ** 1.8 * 3.6 * opt.sens * (onTarget ? 0.5 : 1);
-      const o = { mx: left.x + k('KeyD') - k('KeyA'), my: left.y + k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown'), turn: turn + (r + (k('ArrowRight') - k('ArrowLeft')) * 2.7) * dt, fire: mouseFire || left.fire || right.fire || performance.now() < shootUntil || !!k('Space', 'ControlLeft', 'ControlRight'), rage: false };
+      const k = (...a) => a.some(c => keys.has(c)) ? 1 : 0, mv = opt.moveLeft ? left : right, tn = opt.moveLeft ? right : left, r = Math.sign(tn.x) * Math.abs(tn.x) ** 1.8 * 3.6 * opt.sens * (onTarget ? 0.5 : 1);
+      const o = { mx: mv.x + k('KeyD') - k('KeyA'), my: mv.y + k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown'), turn: turn + (r + (k('ArrowRight') - k('ArrowLeft')) * 2.7) * dt, fire: mouseFire || left.fire || right.fire || performance.now() < shootUntil || !!k('Space', 'ControlLeft', 'ControlRight'), rage: false };
       turn = 0; return o;
     },
   };
