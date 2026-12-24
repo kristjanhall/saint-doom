@@ -1,30 +1,48 @@
-// Two-thumb touch, plus keyboard and mouse. One state object read every frame.
+// Two thumb circles: left moves, right turns. A quick tap on either one shoots,
+// and tap-then-hold keeps shooting while that thumb steers. Also keyboard and mouse.
+const TAP = 210, AGAIN = 320, REACH = 50, BURST = 230;
+
 export function makeInput(opt, act) {
-  const $ = i => document.getElementById(i), app = $('app'), stick = $('stick'), knob = stick.firstElementChild, keys = new Set();
-  const st = { mx: 0, my: 0, turn: 0, fire: false, rage: false }; let live = false, sid = null, ox = 0, oy = 0, sx = 0, sy = 0, wheel = 0, mouseFire = false;
-  const looks = new Map(), fires = new Set();
+  const $ = i => document.getElementById(i), app = $('app'), keys = new Set();
+  let live = false, turn = 0, wheel = 0, mouseFire = false, shootUntil = 0;
+  const looks = new Map(); // fingers dragging on the picture itself (upright only)
   const touchMode = on => document.body.classList.toggle('touch', on);
   touchMode(matchMedia('(pointer:coarse)').matches);
-  const setKnob = (x, y) => { knob.style.transform = `translate(${x}px,${y}px)`; };
-  const home = () => { sid = null; sx = sy = 0; setKnob(0, 0); stick.style.cssText = ''; };
   const portrait = () => innerHeight > innerWidth;
+
+  const makeStick = (el, dead) => {
+    const knob = el.firstElementChild, s = { id: null, x: 0, y: 0, fire: false }; let ox = 0, oy = 0, x0 = 0, y0 = 0, t0 = 0, lastTap = -1e9, moved = false;
+    s.down = (e, deck) => {
+      s.id = e.pointerId; t0 = performance.now(); moved = false; x0 = ox = e.clientX; y0 = oy = e.clientY; s.fire = t0 - lastTap < AGAIN; el.classList.toggle('on', s.fire);
+      const r = el.offsetWidth / 2, cx = Math.max(deck.left + r, Math.min(deck.right - r, ox)), cy = Math.max(deck.top + r * 0.8, Math.min(deck.bottom - r * 0.8, oy));
+      el.style.cssText = `left:${cx - deck.left - r}px;top:${cy - deck.top - r}px;right:auto;bottom:auto;margin:0`;
+    };
+    s.move = e => {
+      let x = e.clientX - ox, y = e.clientY - oy; const l = Math.hypot(x, y); if (Math.hypot(e.clientX - x0, e.clientY - y0) > 14) moved = true;
+      if (l > REACH) { const k = 1 - REACH / l; ox += x * k * 0.35; oy += y * k * 0.35; x *= REACH / l; y *= REACH / l; }
+      knob.style.transform = `translate(${x}px,${y}px)`; const k = Math.min(1, l / REACH), d = k < dead ? 0 : (k - dead) / (1 - dead), h = Math.hypot(x, y) || 1; s.x = x / h * d; s.y = -y / h * d;
+    };
+    s.reset = () => { s.id = null; s.x = s.y = 0; s.fire = false; el.classList.remove('on'); el.style.cssText = ''; knob.style.transform = ''; };
+    s.up = cancelled => { const n = performance.now(); if (!cancelled && !moved && n - t0 < TAP) { lastTap = n; shootUntil = n + BURST; } s.reset(); };
+    return s;
+  };
+  const left = makeStick($('stick'), 0.16), right = makeStick($('stickR'), 0.1);
+
   app.addEventListener('pointerdown', e => {
     if (!live || e.target.closest('#pause,#hAmmo')) return;
     if (e.pointerType === 'mouse') { if (document.pointerLockElement !== $('c')) { try { $('c').requestPointerLock()?.catch?.(() => {}); } catch {} } if (e.button === 0) mouseFire = true; return; }
     touchMode(true); e.preventDefault(); const b = e.target.closest('#deck button');
-    if (b) { if (b.id === 'bSwap') return act.swap(1); if (b.id === 'bRage') return act.rage(); fires.add(e.pointerId); b.classList.add('on'); looks.set(e.pointerId, e.clientX); return; }
+    if (b) return b.id === 'bSwap' ? act.swap(1) : act.rage();
     const deck = $('deck').getBoundingClientRect();
-    if (sid === null && e.clientX < innerWidth * 0.46 && (!portrait() || e.clientY > deck.top)) {
-      sid = e.pointerId; const r = 62; ox = Math.max(deck.left + r, e.clientX); oy = Math.min(deck.bottom - r * 0.6, Math.max(deck.top + r * 0.6, e.clientY));
-      stick.style.cssText = `left:${ox - deck.left - stick.offsetWidth / 2}px;top:${oy - deck.top - stick.offsetHeight / 2}px;bottom:auto;margin:0`; ox = e.clientX; oy = e.clientY;
-    } else looks.set(e.pointerId, e.clientX);
+    if (portrait() && e.clientY < deck.top) { looks.set(e.pointerId, e.clientX); return; }
+    const s = e.clientX < innerWidth / 2 ? left : right; if (s.id === null) s.down(e, deck);
   });
   addEventListener('pointermove', e => {
-    if (!live) return; if (e.pointerType === 'mouse') { st.turn += (e.movementX || 0) * 0.0024 * opt.sens; return; }
-    if (e.pointerId === sid) { let x = e.clientX - ox, y = e.clientY - oy; const l = Math.hypot(x, y), m = 50; if (l > m) { ox += x * (1 - m / l) * 0.35; oy += y * (1 - m / l) * 0.35; x *= m / l; y *= m / l; } setKnob(x, y); const k = Math.min(1, l / m), d = k < 0.16 ? 0 : (k - 0.16) / 0.84; sx = l ? x / Math.hypot(x, y) * d : 0; sy = l ? -y / Math.hypot(x, y) * d : 0; }
-    else if (looks.has(e.pointerId)) { const d = e.clientX - looks.get(e.pointerId); looks.set(e.pointerId, e.clientX); st.turn += d * 0.0068 * opt.sens * (1 + Math.min(1, Math.abs(d) / 26) * 0.7); }
+    if (!live) return; if (e.pointerType === 'mouse') { turn += (e.movementX || 0) * 0.0024 * opt.sens; return; }
+    for (const s of [left, right]) if (e.pointerId === s.id) return s.move(e);
+    if (looks.has(e.pointerId)) { const d = e.clientX - looks.get(e.pointerId); looks.set(e.pointerId, e.clientX); turn += d * 0.0068 * opt.sens * (1 + Math.min(1, Math.abs(d) / 26) * 0.7); }
   });
-  const up = e => { if (e.pointerType === 'mouse') mouseFire = false; if (e.pointerId === sid) home(); looks.delete(e.pointerId); if (fires.delete(e.pointerId) && !fires.size) $('bFire').classList.remove('on'); };
+  const up = e => { if (e.pointerType === 'mouse') mouseFire = false; for (const s of [left, right]) if (e.pointerId === s.id) s.up(e.type === 'pointercancel'); looks.delete(e.pointerId); };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
   addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('keydown', e => {
@@ -34,7 +52,12 @@ export function makeInput(opt, act) {
   addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); mouseFire = false; });
   addEventListener('wheel', e => { if (!live) return; const n = performance.now(); if (n - wheel > 140) { wheel = n; act.swap(e.deltaY > 0 ? 1 : -1); } }, { passive: true });
   return {
-    on(v) { live = v; if (!v) { keys.clear(); looks.clear(); fires.clear(); mouseFire = false; $('bFire').classList.remove('on'); home(); if (document.pointerLockElement) document.exitPointerLock(); } },
-    read(dt) { const k = (...a) => a.some(c => keys.has(c)) ? 1 : 0; st.mx = sx + k('KeyD') - k('KeyA'); st.my = sy + k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown'); st.turn += (k('ArrowRight') - k('ArrowLeft')) * dt * 2.7; st.fire = mouseFire || fires.size > 0 || !!k('Space', 'ControlLeft', 'ControlRight'); const o = { ...st }; st.turn = 0; return o; },
+    on(v) { live = v; if (!v) { keys.clear(); looks.clear(); mouseFire = false; shootUntil = 0; turn = 0; left.reset(); right.reset(); if (document.pointerLockElement) document.exitPointerLock(); } },
+    // onTarget: an enemy is in the sights, so the circle turns slower for finer aim.
+    read(dt, onTarget) {
+      const k = (...a) => a.some(c => keys.has(c)) ? 1 : 0, r = Math.sign(right.x) * Math.abs(right.x) ** 1.8 * 3.6 * opt.sens * (onTarget ? 0.5 : 1);
+      const o = { mx: left.x + k('KeyD') - k('KeyA'), my: left.y + k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown'), turn: turn + (r + (k('ArrowRight') - k('ArrowLeft')) * 2.7) * dt, fire: mouseFire || left.fire || right.fire || performance.now() < shootUntil || !!k('Space', 'ControlLeft', 'ControlRight'), rage: false };
+      turn = 0; return o;
+    },
   };
 }

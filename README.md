@@ -10,7 +10,7 @@ Any static web server works. There is nothing to build or install.
 
     npm start        # then open http://localhost:8080
 
-Phone: left thumb moves, right thumb drags to look, Fire / Swap / Rage buttons. Works upright and sideways. On the web you can add it to the home screen.
+Phone: the left circle moves, the right circle turns. Tap either circle to shoot; tap, then hold, to keep shooting while you steer. Swap and Rage are buttons. Works upright and sideways. On the web you can add it to the home screen.
 Computer: WASD and mouse, click or Space to fire, Q / E or 1-6 for weapons, R for rage, P to pause.
 
 ## What's in it
